@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Kumar Store</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0a0a0a;
+    color: white;
+}
+
+/* HEADER */
+header {
+    background: black;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid gold;
+}
+
+.logo {
+    color: gold;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.actions button {
+    background: gold;
+    border: none;
+    padding: 6px;
+    margin: 2px;
+}
+
+/* PRODUCTS */
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 10px;
+}
+
+.card {
+    background: #111;
+    border: 1px solid gold;
+    padding: 10px;
+    text-align: center;
+}
+
+.price { color: gold; }
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+}
+
+.modal-content {
+    background: black;
+    padding: 20px;
+    margin: 50px auto;
+    width: 90%;
+    border: 1px solid gold;
+}
+
+/* CART */
+.cart-item {
+    border-bottom: 1px solid gold;
+    padding: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">DEV KUMAR</div>
+
+    <div id="userArea">Guest</div>
+
+    <div class="actions">
+        <button onclick="openLogin()">Login</button>
+        <button onclick="openSignup()">Signup</button>
+        <button onclick="logout()">Logout</button>
+        <button onclick="openCart()">Cart (<span id="cartCount">0</span>)</button>
+    </div>
+</header>
+
+<div class="products" id="productList"></div>
+
+<!-- LOGIN -->
+<div class="modal" id="loginBox">
+    <div class="modal-content">
+        <h3>Login</h3>
+        <input id="loginUser" placeholder="User"><br>
+        <input id="loginPass" type="password" placeholder="Pass"><br>
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- SIGNUP -->
+<div class="modal" id="signupBox">
+    <div class="modal-content">
+        <h3>Signup</h3>
+        <input id="newUser" placeholder="User"><br>
+        <input id="newPass" type="password" placeholder="Pass"><br>
+        <button onclick="signup()">Signup</button>
+    </div>
+</div>
+
+<!-- CART -->
+<div class="modal" id="cartBox">
+    <div class="modal-content">
+        <h3>Your Cart</h3>
+        <div id="cartItems"></div>
+        <h3 id="total"></h3>
+        <button onclick="closeCart()">Close</button>
+    </div>
+</div>
+
+<script>
+
+/* PRODUCTS DATA */
+let products = [
+    {name:"iPhone", price:80000},
+    {name:"Shoes", price:3000},
+    {name:"Watch", price:5000},
+    {name:"Headphones", price:2000}
+];
+
+let cart = [];
+
+/* LOAD PRODUCTS */
+function loadProducts() {
+    let html = "";
+    products.forEach((p,i)=>{
+        html += `
+        <div class="card">
+            <h4>${p.name}</h4>
+            <p class="price">₹${p.price}</p>
+            <button onclick="addCart(${i})">Add</button>
+        </div>`;
+    });
+    document.getElementById("productList").innerHTML = html;
+}
+loadProducts();
+
+/* CART SYSTEM */
+function addCart(i) {
+    let item = products[i];
+    let found = cart.find(x=>x.name===item.name);
+
+    if(found){
+        found.qty++;
+    } else {
+        cart.push({...item, qty:1});
+    }
+
+    updateCart();
+}
+
+function updateCart() {
+    document.getElementById("cartCount").innerText =
+        cart.reduce((a,b)=>a+b.qty,0);
+}
+
+function openCart() {
+    let html = "";
+    let total = 0;
+
+    cart.forEach(item=>{
+        total += item.price * item.qty;
+        html += `<div class="cart-item">
+        ${item.name} x ${item.qty} = ₹${item.price*item.qty}
+        </div>`;
+    });
+
+    document.getElementById("cartItems").innerHTML = html;
+    document.getElementById("total").innerText = "Total: ₹"+total;
+    document.getElementById("cartBox").style.display="block";
+}
+
+function closeCart(){
+    document.getElementById("cartBox").style.display="none";
+}
+
+/* AUTH */
+function signup(){
+    localStorage.setItem("user", newUser.value);
+    localStorage.setItem("pass", newPass.value);
+    alert("Signup Success");
+    signupBox.style.display="none";
+}
+
+function login(){
+    if(loginUser.value===localStorage.getItem("user") &&
+       loginPass.value===localStorage.getItem("pass")){
+        alert("Login Success");
+        localStorage.setItem("loggedIn", loginUser.value);
+        showUser();
+        loginBox.style.display="none";
+    } else {
+        alert("Wrong details");
+    }
+}
+
+function showUser(){
+    let user = localStorage.getItem("loggedIn");
+    document.getElementById("userArea").innerText =
+        user ? "Hello, "+user : "Guest";
+}
+showUser();
+
+function logout(){
+    localStorage.removeItem("loggedIn");
+    showUser();
+    alert("Logged out");
+}
+
+/* MODAL */
+function openLogin(){ loginBox.style.display="block"; }
+function openSignup(){ signupBox.style.display="block"; }
+
+</script>
+
+</body>
+</html>
